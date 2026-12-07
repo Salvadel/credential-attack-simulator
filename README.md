@@ -1,11 +1,11 @@
 <h1 align="center">Credential Attack Simulation Tool</h1>
 
 <p align="center">
-A Python-based cybersecurity tool that simulates password attacks using dictionary and brute-force techniques. Available as an executable for both Windows and Linux environments.
+A Python-based cybersecurity tool that simulates password attacks using dictionary and brute-force techniques. Available as both a desktop GUI and command-line application. Source runs on Windows and Linux with Python and tkinter.
 </p>
 
 <p align="center">
-<img src="images/gui-main.png" width="60%">
+<img src="images/gui-main.png" width="80%">
 </p>
 
 ## Overview
@@ -46,7 +46,7 @@ Brute-force attacks are limited to passwords of **8 characters or fewer** becaus
 * Stop button for cancelling long-running brute-force attacks
 * Confirmation before starting potentially long brute-force searches
 * User-selectable password dictionaries
-* Prebuilt versions available for Windows and Linux
+* Windows and Linux executables can be built from source using PyInstaller
 
 ## How It Works
 
@@ -94,73 +94,116 @@ The example screenshots illustrate a local wordlist such as `rockyou.txt`. Selec
 ### Main window
 
 <p align="center">
-<img src="images/gui-main.png" width="60%">
+<img src="images/gui-main.png" width="80%">
 </p>
 
 ### Add passwords for testing
 
 <p align="center">
-<img src="images/gui-passwords-added.png" width="60%">
+<img src="images/gui-passwords-added.png" width="80%">
 </p>
 
 ### View attack results
 
 <p align="center">
-<img src="images/gui-results.png" width="60%">
+<img src="images/gui-results.png" width="80%">
 </p>
 
-## Command-Line Interface
+## Installation and Running
 
-The project also includes a command-line version with the same underlying attack logic.
+The program has two entry points: `src/password_cracker_gui.py` (desktop GUI) and `src/password_cracker.py` (interactive CLI). Both import `src/password_cracker_core.py`. Run these commands from the **repository root**, not the `src` folder.
 
-### Launch the program
+### Prerequisites
 
-```bash
-python3 src/password_cracker.py
+- Python **3.9 or newer** for running source code.
+- No third-party Python runtime dependencies: `requirements.txt` documents this.
+- The GUI requires `tkinter`. Windows Python installers from [python.org](https://www.python.org/downloads/) usually include it. On Ubuntu/Debian Linux, install it with `sudo apt install python3-tk` if necessary. The CLI does **not** need Tkinter.
+- A local newline-separated password dictionary (`.txt`) chosen by the user. Wordlists are **not** bundled with the program or executables.
+
+### Run from Python source (Windows)
+
+Open PowerShell in the repository root:
+
+```powershell
+py -m pip install -r requirements.txt
+py src/password_cracker_gui.py
 ```
 
-The CLI walks through the password-testing process interactively and displays the attack results and statistics in the terminal.
+For the **CLI** instead:
 
-## Downloads
+```powershell
+py src/password_cracker.py
+```
 
-If compiled Windows or Linux executables have been published to the repository's **Releases** section, they can be used instead of running Python directly. **Source-code fixes in this review do not update previously published executables; those builds must be rebuilt and tested separately.**
+If the `py` launcher is unavailable, replace `py` with `python`.
 
-## Running From Source
+### Run from Python source (Linux)
 
-### Requirements
-
-* Python 3.9 or newer
-* `tkinter` for the GUI
-
-On Debian/Ubuntu-based Linux distributions:
+On Ubuntu/Debian, install Tkinter if you want the GUI:
 
 ```bash
+sudo apt update
 sudo apt install python3-tk
 ```
 
-Windows Python installations from python.org normally include `tkinter`.
-
-### Run the GUI
+From the repository root:
 
 ```bash
+python3 -m pip install -r requirements.txt
 python3 src/password_cracker_gui.py
 ```
 
-### Run the CLI
+For the **CLI** instead:
 
 ```bash
 python3 src/password_cracker.py
 ```
 
-The following files make up the core application:
+`pip install -r requirements.txt` is optional here because the application has no third-party runtime dependencies. Linux distributions that externally manage Python may disallow system-wide `pip` installs; use a virtual environment for build tools as shown below.
 
-```text
-password_cracker.py          # Command-line interface
-password_cracker_gui.py      # Desktop GUI
-password_cracker_core.py     # Shared attack logic
+### Using the application
+
+**GUI:** launch it, browse to a readable `.txt` wordlist, enter up to 100 controlled test passwords, and start the attack. Results appear in the activity log; Stop requests cancellation.
+
+**CLI:** launch it, follow the prompts for the number of passwords and their values, enter the dictionary file path, and review the attempt totals and method in the terminal. A default dictionary path may be offered, but you can enter your own.
+
+## Standalone Executables
+
+If prebuilt executables are published under [GitHub Releases](https://github.com/Salvadel/credential-attack-simulator/releases), download the version built for your operating system. Releases are optional; the instructions below explain how to build your own. **A Windows `.exe` will not run natively on Linux, and a Linux binary will not run natively on Windows. Build on the target operating system.**
+
+### Windows: build and run the GUI-only `.exe`
+
+In PowerShell, from the repository root:
+
+```powershell
+py -m pip install --upgrade pyinstaller
+py -m PyInstaller --noconfirm --clean --onefile --windowed --name CredentialAttackSimulationTool "src/password_cracker_gui.py"
+.\dist\CredentialAttackSimulationTool.exe
 ```
 
-`password_cracker_core.py` must remain available to the GUI and CLI because both interfaces use it for the dictionary attack, brute-force engine, and timing logic.
+The output is `dist\CredentialAttackSimulationTool.exe`. It opens the **GUI only**, without a separate terminal. No Python installation is required on the target Windows PC. The Windows-native dark title bar is enabled where supported. The user selects a wordlist at runtime.
+
+### Linux: build and run the GUI executable
+
+Install Python, Tkinter and virtual-environment support as appropriate for your distribution. For Ubuntu/Debian:
+
+```bash
+sudo apt update
+sudo apt install python3 python3-tk python3-venv
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pyinstaller
+python -m PyInstaller --noconfirm --clean --onefile --windowed --name CredentialAttackSimulationTool src/password_cracker_gui.py
+./dist/CredentialAttackSimulationTool
+```
+
+The output is `dist/CredentialAttackSimulationTool` (no `.exe` extension). Run it from a Linux desktop session with a graphical display. If needed after copying it to another system, mark it executable using `chmod +x CredentialAttackSimulationTool`. The Linux window title bar and controls use the desktop environment's native theme, not the Windows-specific dark-title-bar setting.
+
+**Linux compatibility:** Build on a Linux system compatible with the target machine's architecture and system libraries; a binary built on a newer distribution may not run on older ones.
+
+### Optional: package the CLI instead
+
+The main executable builds above are GUI-only. If you also want a CLI binary, run the relevant build command with `src/password_cracker.py` as the entry point, omit `--windowed`, and choose a different `--name` (e.g. `CredentialAttackSimulationCLI`). The normal source-based CLI commands above require no packaging.
 
 ## Password Dictionaries
 
